@@ -74,7 +74,11 @@ def walk_files(base: Path, search_paths: list[Path], cfg: Config) -> list[str]:
 def run_fzf(items: list[str], cfg: Config, base: Path) -> tuple[str, str] | None:
     """Show fzf; return (key, selection) or None if cancelled."""
     keys = [o.key for o in cfg.openers if o.key != "enter"]
-    header = "   ".join(f"{o.key}: {o.name}" for o in cfg.openers)
+    header_parts = [f"{o.key}: {o.name}" for o in cfg.openers]
+    if cfg.menu_key:
+        keys.append(cfg.menu_key)
+        header_parts.append(f"{cfg.menu_key}: apps")
+    header = "   ".join(header_parts)
 
     cmd = [
         "fzf",
@@ -111,6 +115,31 @@ def run_fzf(items: list[str], cfg: Config, base: Path) -> tuple[str, str] | None
     if not selection:
         return None
     return key, selection
+
+
+def pick_opener(cfg: Config, base: Path) -> Opener | None:
+    """Second-stage menu: choose which app to open the file in."""
+    labels = [o.name for o in cfg.openers]
+    proc = subprocess.run(
+        [
+            "fzf",
+            "--prompt", "open in> ",
+            "--height", "100%",
+            "--layout", "reverse",
+            "--border",
+            "--header", "choose an app",
+        ],
+        input="\n".join(labels),
+        text=True,
+        stdout=subprocess.PIPE,
+        cwd=base,
+    )
+    if proc.returncode != 0:
+        return None
+    choice = proc.stdout.strip()
+    if not choice:
+        return None
+    return next((o for o in cfg.openers if o.name == choice), None)
 
 
 def build_args(opener: Opener, base: Path, display: str) -> list[str]:
@@ -196,10 +225,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     key, selection = picked
 
-    opener = next((o for o in cfg.openers if o.key == key), None)
-    if opener is None:
-        eprint(f"fzopen: no opener bound to key '{key}'")
-        return 2
+    if cfg.menu_key and key == cfg.menu_key:
+        opener = pick_opener(cfg, base)
+        if opener is None:
+            return 0  # menu cancelled
+    else:
+        opener = next((o for o in cfg.openers if o.key == key), None)
+        if opener is None:
+            eprint(f"fzopen: no opener bound to key '{key}'")
+            return 2
 
     argv_out = build_args(opener, base, selection)
     return dispatch(opener, argv_out)

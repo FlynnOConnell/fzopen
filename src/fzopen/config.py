@@ -25,6 +25,10 @@ hidden = false             # include dotfiles and dotdirs
 # Preview pane shown in fzf. Set to "" to disable. {} is the highlighted path.
 preview = "head -n 400 -- {}"
 
+# Press this key in the picker to pop a menu of every opener below, so you can
+# switch apps without memorizing each key. Set to "" to disable the menu.
+menu_key = "tab"
+
 # Openers: one per program. The first with key "enter" is the default action.
 #   key       fzf keypress that triggers it (enter, ctrl-o, alt-c, ...)
 #   name      shown in the fzf header
@@ -73,6 +77,7 @@ class Config:
     )
     hidden: bool = False
     preview: str = "head -n 400 -- {}"
+    menu_key: str = "tab"
     openers: list[Opener] = field(default_factory=list)
 
 
@@ -112,6 +117,7 @@ def load_config(path: Path | None = None) -> Config:
         exclude=list(raw.get("exclude", Config().exclude)),
         hidden=bool(raw.get("hidden", False)),
         preview=raw.get("preview", "head -n 400 -- {}"),
+        menu_key=raw.get("menu_key", "tab"),
         openers=openers,
     )
     return cfg

@@ -28,6 +28,13 @@ Inside the picker: type to filter, `enter` opens with your default program,
 and each configured key (e.g. `ctrl-o`, `ctrl-e`) opens the same file in a
 different program. The header lists the bindings.
 
+### Switching apps
+
+Don't want to memorize a key per app? Press **`tab`** (the `menu_key`) on a
+file to pop a second menu listing every configured opener — pick one and it
+opens. Direct keys still work; the menu is just a catch-all. Set
+`menu_key = ""` to disable it.
+
 ## Config
 
 Lives at `~/.config/fzopen/config.toml` (created on first run).
@@ -39,6 +46,7 @@ extensions = ["md"]        # empty [] = every file
 exclude = [".git", ".venv", "node_modules"]
 hidden = false
 preview = "head -n 400 -- {}"
+menu_key = "tab"           # key to pop the app menu; "" disables it
 
 [[openers]]
 key = "enter"              # the default action
