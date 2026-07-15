@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_CONFIG = """\
-# fzopen configuration — https://github.com/USER/fzopen
+# fzopen configuration — https://github.com/FlynnOConnell/fzopen
 #
 # Search: which files show up in the picker.
 root = "."                 # base dir for relative paths; --dir overrides it

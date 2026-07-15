@@ -9,7 +9,7 @@ like — all from one small TOML config.
 
 ```sh
 uv tool install .            # from a clone
-uv tool install git+https://github.com/USER/fzopen   # from GitHub
+uv tool install git+https://github.com/FlynnOConnell/fzopen   # from GitHub
 ```
 
 Requires `fzf` on your PATH. Everything else is standard-library Python.
